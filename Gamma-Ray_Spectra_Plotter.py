@@ -89,28 +89,68 @@ dN_dE = dN_dlog10x / (E_gamma * np.log(10))
 prefactor = 2.8e-10 * (sigma_v / 3e-26) * (100.0 / m_dm)**2 * J_avg * delta_omega
 E2_flux = (E_gamma**2) * dN_dE * prefactor
 
+# Prompt user for which spectra to display
+options_menu = """
+Available spectra to plot:
+  1. pink   - Fermi-LAT Excess (with HESS Ridge)
+  2. red    - Fermi-LAT Excess (without HESS Ridge)
+  3. excess - Excess empirical fit
+  4. sgra   - Sgr A* (HESS extrapolation)
+  5. ridge  - Galactic Ridge (HESS extrapolation)
+  6. msp    - Millisecond Pulsars (MSP)
+  7. dm     - Dark Matter (8.9 GeV WIMP)
+  all       - Plot everything
+"""
+print(options_menu)
+raw_choice = input("Enter choices separated by commas (e.g., red, dm, msp or 2, 7, 6): ").lower()
+
+# Map both numbers and short names to canonical keys
+aliases = {
+    "1": "pink",   "pink": "pink",
+    "2": "red",    "red": "red",
+    "3": "excess", "excess": "excess",
+    "4": "sgra",   "sgra": "sgra",   "sgr a*": "sgra",
+    "5": "ridge",  "ridge": "ridge", "galactic ridge": "ridge",
+    "6": "msp",    "msp": "msp",
+    "7": "dm",     "dm": "dm",       "dark matter": "dm",
+}
+
+tokens = [t.strip() for t in raw_choice.split(",") if t.strip()]
+if "all" in tokens or not tokens:
+    selected = set(aliases.values())
+else:
+    selected = {aliases[t] for t in tokens if t in aliases}
+
 # Start plotting
 fig, ax = plt.subplots(figsize=(6, 4.5))
 
-# Plot data points
-plot_series("Pink", color="magenta", marker="s", label="Fermi-LAT Excess with HESS Ridge Emission", zorder=5)
-plot_series("Red", color="red", marker="o", label="Fermi-LAT Excess without HESS Ridge Emission",  zorder=6)
+if "pink" in selected:
+    plot_series("Pink", color="magenta", marker="s",
+                label="Fermi-LAT Excess with HESS Ridge Emission", zorder=5)
 
-# Plot excess fit
-ax.plot(E_plot, E2_excess, color="orange", lw=1.8, ls="-", alpha=0.8, label=r"Excess fit ($\Gamma=0.99, E_{\rm cut}=1.92$ GeV)")
+if "red" in selected:
+    plot_series("Red", color="red", marker="o",
+                label="Fermi-LAT Excess without HESS Ridge Emission", zorder=6)
 
-# Plot Sgr A* spectrum
-ax.plot(E_plot, E2_sgrA, color="cornflowerblue", lw=1.6, ls="-.", label=r"Sgr A* (HESS extrap.)")
+if "excess" in selected:
+    ax.plot(E_plot, E2_excess, color="orange", lw=1.8, ls="-", alpha=0.8,
+            label=r"Excess fit ($\Gamma=0.99, E_{\rm cut}=1.92$ GeV)")
 
-# Plot Galactic Ridge emission
-ax.plot(E_plot, E2_ridge, color="mediumorchid", lw=1.6, ls=":", label=r"Galactic Ridge (HESS extrap.)")
+if "sgra" in selected:
+    ax.plot(E_plot, E2_sgrA, color="cornflowerblue", lw=1.6, ls="-.",
+            label=r"Sgr A* (HESS extrap.)")
 
-# Plot MSP spectral shape
-ax.plot(E_plot, E2_msp, color="darkseagreen",lw=1.8, ls="--", label=r"MSP ($\Gamma=1.5, E_{\rm cut}=2.8$ GeV)")
+if "ridge" in selected:
+    ax.plot(E_plot, E2_ridge, color="mediumorchid", lw=1.6, ls=":",
+            label=r"Galactic Ridge (HESS extrap.)")
 
-# Plot DM spectral shape
-ax.plot(E_gamma, E2_flux, color="black", lw=2, ls="--",
-        label=rf"$m_{{\rm DM}} = {m_dm}$ GeV ({int(f_tau*100)}% $\tau^+\tau^-$, {int(f_b*100)}% $b\bar{{b}}$)")
+if "msp" in selected:
+    ax.plot(E_plot, E2_msp, color="darkseagreen", lw=1.8, ls="--",
+            label=r"MSP ($\Gamma=1.5, E_{\rm cut}=2.8$ GeV)")
+
+if "dm" in selected:
+    ax.plot(E_gamma, E2_flux, color="black", lw=2, ls="--",
+            label=rf"$m_{{\rm DM}} = {m_dm}$ GeV ({int(f_tau*100)}% $\tau^+\tau^-$, {int(f_b*100)}% $b\bar{{b}}$)")
 
 # Format plot
 ax.set_xscale("log")
@@ -122,7 +162,9 @@ ax.get_xaxis().set_major_formatter(ScalarFormatter())
 ax.set_xlabel(r"$E$ (GeV)", fontsize=12)
 ax.set_ylabel(r"$E^2 \, dN/dE$ (GeV cm$^{-2}$ s$^{-1}$)", fontsize=12)
 ax.grid(True, which="both", ls=":", alpha=0.4)
-ax.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.9)
+
+if selected:
+    ax.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.9)
 
 plt.tight_layout()
 plt.show()
