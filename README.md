@@ -5,4 +5,4 @@ The repository contains the code associated with Cindy Liu's final project for t
 
 Download "Fermi-LAT_Data.csv" and "AtProduction_gammas.dat"
 
-Install and run the code "Gamma-Ray_Spectra_Plotter.py"
+Download and run the code "Gamma-Ray_Spectra_Plotter.py"
