@@ -1,2 +1,8 @@
 # Particle-Phenom-Final
-Code associated with my final project for 6050 Particle Phenomenology, Fall 2026
+The repository contains the code associated with Cindy Liu's final project for the Fall 2026 course 6050 Particle Phenomenology.
+
+**Instructions**
+
+Download "Fermi-LAT_Data.csv" and "AtProduction_gammas.dat"
+
+Install and run the code "Gamma-Ray_Spectra_Plotter.py"
